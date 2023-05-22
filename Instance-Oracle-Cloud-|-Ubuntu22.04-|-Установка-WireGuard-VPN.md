@@ -27,6 +27,12 @@
 ```sh
 sudo apt update
 ```
+
+Ставим зависимости:   
+```sh
+sudo apt install -y ufw vim
+```
+
 ## Установка Wireguard
 ### Установка
 Ставим `wireguard`:
@@ -96,7 +102,7 @@ $IPT -D INPUT -i $IN_FACE -p udp --dport $WG_PORT -j ACCEPT
 
 ##### Делаем файлы исполняемыми
 ```sh
-chmod +x /etc/wireguard/helper/{nat-routing-remove.sh,nat-routing-add.sh}
+sudo chmod +x /etc/wireguard/helper/{nat-routing-remove.sh,nat-routing-add.sh}
 ```
 
 #### Ключи
@@ -107,7 +113,7 @@ sudo wg genkey | sudo tee privatekey | sudo wg pubkey | sudo tee publickey
 
 Ставим права на приватный ключ:
 ```sh
-chmod 600 ./privatekey
+sudo chmod 600 ./privatekey
 ```
 
 #### Конфиг
@@ -122,8 +128,8 @@ PrivateKey=<server_privatekey>
 Address=10.0.0.1/24
 ListenPort=51820
 SaveConfig=true
-PostUp=/etc/wireguard/helper/add-nat-routing.sh
-PostDown=/etc/wireguard/helper/remove-nat-routing.sh
+PostUp=/etc/wireguard/helper/nat-routing-add.sh
+PostDown=/etc/wireguard/helper/nat-routing-remove.sh
 ```
 Вставляем вместо `<server_privatekey>` содержимое файла `/etc/wireguard/privatekey`
 
