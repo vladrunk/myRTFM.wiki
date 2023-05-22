@@ -1,11 +1,11 @@
 # Деплой Python бота на Heroku
 
-- [Деплой Python бота на Heroku](#Деплойpythonботана-heroku)
-  - [Содержимое проекта](#Содержимоепроекта)
-    - [Содержимое файлов](#Содержимоефайлов)
-      - [requirements.txt](#requirements-txt)
-      - [runtime.txt](#runtime-txt)
-      - [Procfile](#procfile)
+- [Деплой Python бота на Heroku](#Деплой-python-бота-на-heroku)
+  - [Содержимое проекта](#Содержимое-проекта)
+    - [Содержимое файлов](#Содержимое-файлов)
+      - [requirements.txt](#Requirementstxt)
+      - [runtime.txt](#Runtimetxt)
+      - [Procfile](#Procfile)
   - [Деплой](#Деплой)
 
 
