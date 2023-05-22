@@ -37,8 +37,9 @@ sudo apt install -y wireguard
 ### Настройка Wireguard-сервера
 
 #### Дериктории
-Переходим в папку `wireguard`
+Даём юзеру ubuntu доступ к папке `wireguard` и переходим в неё
 ```sh
+sudo chmod 755 /etc/wireguard
 sudo cd /etc/wireguard
 ```
 Устанавливаем маску создания файлов
