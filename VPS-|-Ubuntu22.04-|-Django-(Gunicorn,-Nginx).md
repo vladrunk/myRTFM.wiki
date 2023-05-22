@@ -1,15 +1,15 @@
 # Django (Gunicorn, Nginx) на VPS с Ubuntu22.04
 
-- [Django (Gunicorn, Nginx) на VPS с Ubuntu22.04](#django-gunicorn-nginxна-vpsс-ubuntu22-04)
-  - [Первичная настройка](#Первичнаянастройка)
-    - [Удаляем Apache](#Удаляемapache)
-    - [Установка начальных пакетов](#Установканачальныхпакетов)
-    - [Создаем юзера `www`](#Создаемюзераwww)
-  - [Установка Python](#Установкаpython)
-  - [Настройка nginx](#Настройкаnginx)
-  - [Деплой сайта Django с Github](#Деплойсайтаdjangoс-github)
-  - [Настройка gunicorn](#Настройкаgunicorn)
-  - [Установка SSL от Let's Encrypt (нужно перепроверить инструкцию)](#Установкаsslот-let-s-encryptнужноперепроверитьинструкцию)
+- [Django (Gunicorn, Nginx) на VPS с Ubuntu22.04](#Django-gunicorn,-nginx-на-vps-с-ubuntu2204)
+  - [Первичная настройка](#Первичная-настройка)
+    - [Удаляем Apache](#Удаляем-apache)
+    - [Установка начальных пакетов](#Установка-начальных-пакетов)
+    - [Создаем юзера `www`](#Создаем-юзера-www)
+  - [Установка Python](#Установка-python)
+  - [Настройка nginx](#Настройка-nginx)
+  - [Деплой сайта Django с Github](#Деплой-сайта-django-с-github)
+  - [Настройка gunicorn](#Настройка-gunicorn)
+  - [Установка SSL от Let's Encrypt (нужно перепроверить инструкцию)](#Установка-ssl-от-let's-encrypt-нужно-перепроверить-инструкцию)
 
 
 ## Первичная настройка
