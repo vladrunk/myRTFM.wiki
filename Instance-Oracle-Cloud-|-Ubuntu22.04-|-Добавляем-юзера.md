@@ -1,6 +1,6 @@
 # Добавляем юзера на VPS c Ubuntu22.04 (Instance Oracle Cloud)
 
-- [Добавляем юзера на VPS c Ubuntu22.04 (Instance Oracle Cloud)](#Добавляем-юзера-на-vps-c-ubuntu22-04-instance-oracle-cloud)
+- [Добавляем юзера на VPS c Ubuntu22.04 (Instance Oracle Cloud)](#Добавляем-юзера-на-vps-c-ubuntu2204-instance-oracle-cloud)
     - [Генерируем SSH пару ключей (на Windows).](#Генерируем-ssh-пару-ключей-на-windows)
     - [Добавляем юзера в Instance.](#Добавляем-юзера-в-instance)
 
