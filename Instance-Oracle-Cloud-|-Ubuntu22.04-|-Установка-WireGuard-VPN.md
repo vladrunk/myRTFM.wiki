@@ -146,7 +146,9 @@ PostUp=/etc/wireguard/helper/nat-routing-add.sh
 PostDown=/etc/wireguard/helper/nat-routing-remove.sh
 ```
 Вставляем вместо `<server_privatekey>` содержимое файла `/etc/wireguard/privatekey`
-
+```sh
+sudo sed -i 's|<server_privatekey>|'"$(sudo cat /etc/wireguard/privatekey | sed 's/[\/&]/\\&/g')"'|' /etc/wireguard/wg0.conf
+```
 
 #### Настраиваем IP форвардинг
 В файле `/etc/sysctl.conf` разкоментировать строку `net.ipv4.ip_forward=1`
@@ -208,6 +210,9 @@ AllowedIPs=0.0.0.0/0
 ```
 * `<user_privatekey>` заменяем на приватный ключ клиента, то есть содержимое файла `/etc/wireguard/<user_name>/privatekey` на сервере
 * `<server_publickey>` заменяем на публичный ключ сервера, то есть на содержимое файла `/etc/wireguard/publickey` на сервере
+   ```sh
+   sudo sed -i 's|< server_publickey >|'"$(sudo cat /etc/wireguard/publickey | sed 's/[\/&]/\\&/g')"'|' /etc/wireguard/<user_name>/user_wb.conf
+   ```
 * `<server_ip>` заменяем на IP сервера
 
 ***
