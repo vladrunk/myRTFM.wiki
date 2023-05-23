@@ -2,6 +2,7 @@
 
 - [Установка WireGuard VPN на Instance (VPS) Oracle Cloud Ubuntu22.04(amd64)](#Установка-wireguard-vpn-на-instance-vps-oracle-cloud-ubuntu2204amd64)
   - [Первичная настройка](#Первичная-настройка)
+  - [Настройка UFW](#Настройка-UFW)
   - [Установка Wireguard](#Установка-wireguard)
     - [Установка](#Установка)
     - [Настройка Wireguard-сервера](#Настройка-wireguard-сервера)
@@ -31,6 +32,19 @@ sudo apt update
 Ставим зависимости:   
 ```sh
 sudo apt install -y ufw vim
+```
+
+## Настройка UFW
+
+Добавляем правило для ssh и порта 51820
+```sh
+sudo ufw allow ssh
+sudo ufw allow 51820/udp
+```
+
+Включаем файрвол
+```sh
+sudo ufw enable
 ```
 
 ## Установка Wireguard
@@ -127,7 +141,7 @@ sudo vim ./wg0.conf
 PrivateKey=<server_privatekey>
 Address=10.0.0.1/24
 ListenPort=51820
-SaveConfig=true
+SaveConfig=false
 PostUp=/etc/wireguard/helper/nat-routing-add.sh
 PostDown=/etc/wireguard/helper/nat-routing-remove.sh
 ```
@@ -142,10 +156,9 @@ PostDown=/etc/wireguard/helper/nat-routing-remove.sh
 sudo sysctl -p
 ```
 
-Включаем `systemd` демон с wireguard:
+Включаем wireguard:
 ```sh
-sudo systemctl enable wg-quick@wg0.service ;\
-sudo systemctl start wg-quick@wg0.service
+sudo wg-quick up wg0
 ```
 
 ## Настройка для Wireguard-клиента
