@@ -58,7 +58,7 @@ cd ~/downloads
 
 #### Устанавливаем Oh My ZSH
 ```zsh
-sh -c "$(curl -fsSL https://raw.githubusercontent.com/ohmyzsh/ohmyzsh/master/tools/install.sh)""
+sh -c "$(curl -fsSL https://raw.githubusercontent.com/ohmyzsh/ohmyzsh/master/tools/install.sh)"
 ```
 
 ## Установка и настройка пакетов для работы
