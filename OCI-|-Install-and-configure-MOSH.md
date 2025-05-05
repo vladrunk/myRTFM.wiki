@@ -24,8 +24,20 @@ sudo update-locale LANG=en_US.UTF-8 LC_ALL=en_US.UTF-8
 `mosh` использует порты **60000–61000/UDP**.
 
 #### Для `ufw` (на сервере):
+Добавить в правила ssh (обязательно!) и udp (с портами): 
 ```bash
+sudo ufw allow ssh
 sudo ufw allow 60000:61000/udp
+```
+
+Активировать фаервол: 
+```bash
+sudo ufw enable
+```
+
+Просмотр статуса: 
+```bash
+sudo ufw status verbose
 ```
 
 #### В облаке (OCI, AWS, GCP):
