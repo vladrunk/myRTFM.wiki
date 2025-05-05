@@ -7,7 +7,7 @@ brew install mosh
 
 ### 🖥 На **удалённом сервере**:
 ```bash
-sudo apt update && sudo apt install mosh locales -y
+sudo apt update && sudo apt install mosh locales ufw -y
 ```
 
 Убедись, что у тебя установлены локали UTF-8 (обязательно для mosh!):
