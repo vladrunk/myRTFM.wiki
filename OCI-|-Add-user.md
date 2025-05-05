@@ -1,88 +1,213 @@
 # 🧑‍💻 Добавление нового пользователя на VPS (OCI) с MacBook
 
-## 1. Генерация SSH-ключей на macOS
+## Генерация SSH-ключей на macOS
 
-1. Открой **Терминал**.
+Создай файл скрипта `generate_ssh_key.sh`:
+```bash
+#!/bin/bash
 
-2. Выполни команду для генерации ключа:
-   ```bash
-   ssh-keygen -t ed25519 -f ~/.ssh/<key_name>
-   ```
-   > Пример: `ssh-keygen -t ed25519 -f ~/.ssh/oracle_key`
+KEY_NAME="$1"
 
-3. На запрос **passphrase** — просто нажми Enter (оставить пустым).
+if [[ -z "$KEY_NAME" ]]; then
+    echo "Usage: $0 <key_name>"
+    exit 1
+fi
 
-4. Появятся два файла:
-   - Приватный ключ: `~/.ssh/<key_name>`
-   - Публичный ключ: `~/.ssh/<key_name>.pub`
+KEY_PATH="$HOME/.ssh/$KEY_NAME"
 
-5. Скопируй содержимое публичного ключа:
-   ```bash
-   cat ~/.ssh/<key_name>.pub
-   ```
+# Генерация ключа без passphrase
+ssh-keygen -t ed25519 -f "$KEY_PATH" -N ""
+
+# Проверка успешной генерации
+if [[ -f "${KEY_PATH}.pub" ]]; then
+    PUB_KEY_CONTENT=$(cat "${KEY_PATH}.pub")
+    echo "$PUB_KEY_CONTENT" | pbcopy
+
+    echo "✅ SSH-ключ успешно создан:"
+    echo " - Приватный ключ: $KEY_PATH"
+    echo " - Публичный ключ: ${KEY_PATH}.pub (скопирован в буфер обмена)"
+    echo
+    echo "📋 Публичный ключ:"
+    echo "$PUB_KEY_CONTENT"
+else
+    echo "❌ Ошибка при создании SSH-ключа"
+    exit 1
+fi
+```   
+
+Делаешь его исполняемым:
+```bash
+chmod +x generate_ssh_key.sh
+```
+
+Использование:
+```bash
+./generate_ssh_key.sh key_name
+```
+
+Пример вывода:
+```plain
+~/Coding ·················································································· 01:47:04 
+❯ ./generate_ssh_key.sh test
+
+Generating public/private ed25519 key pair.
+/Users/vld/.ssh/test already exists.
+Overwrite (y/n)? y
+Your identification has been saved in /Users/vld/.ssh/test
+Your public key has been saved in /Users/vld/.ssh/test.pub
+The key fingerprint is:
+SHA256:HTrG2GW9PzXcIQI3An3T46FrGWOq3PnnEpKgS4 vld@MacBookPro
+The key's randomart image is:
++--[ED25519 256]--+
+|     .o+.o.oo.   |
+|      ..++.+ ..  |
+|        . X = .o |
+|     . o O X . .o|
+|    . . S + o +.+|
+|   .   + o     o=|
+|  E . . o .     o|
+|   . . o + .   .o|
+|      . ..+    .o|
++----[SHA256]-----+
+✅ SSH-ключ успешно создан:
+ - Приватный ключ: /Users/vld/.ssh/test
+ - Публичный ключ: /Users/vld/.ssh/test.pub (скопирован в буфер обмена)
+
+📋 Публичный ключ:
+ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAINQGoK0oazo2wd3iBcm/ImTXFdb2zaF5okjhfJB+VVf7b vld@MacBookPro
+```
 
 ---
 
-**Скрипт Bash**, который автоматизирует добавление нового пользователя на сервер, установку SSH-ключа и настройку прав `sudo`. Предполагается, что запускаете этот скрипт **от имени `root` или через `sudo`**.
+# Универсальный скрипт `user_manage.sh`, который позволяет:
+
+* ✅ Добавлять пользователя с SSH-ключом и правами `sudo`
+* ❌ Удалять пользователя и очищать `sudoers`
+* 👤 Выводит список юзеров
 
 ---
 
-### 🛠️ Скрипт: `add_user_with_ssh.sh`
+## 🧩 Скрипт: `user_manage.sh`
 
 ```bash
 #!/bin/bash
 
-# === Настройки ===
-USERNAME="$1"
-PUBKEY_CONTENT="$2"
+ACTION="$1"
+USERNAME="$2"
+PUBKEY="$3"
 
-# === Проверка аргументов ===
-if [[ -z "$USERNAME" || -z "$PUBKEY_CONTENT" ]]; then
-    echo "Usage: $0 <username> <public_ssh_key>"
-    exit 1
-fi
+SUDOERS_FILE="/etc/sudoers"
+TMP_SUDOERS="/tmp/sudoers.tmp.$$"
 
-# === Проверка существования пользователя ===
-if id "$USERNAME" &>/dev/null; then
-    echo "❌ Пользователь '$USERNAME' уже существует. Прерывание."
-    exit 1
-fi
+function add_user() {
+    if [[ -z "$USERNAME" || -z "$PUBKEY" ]]; then
+        echo "Usage: $0 --add <username> \"<public_ssh_key>\""
+        exit 1
+    fi
 
-# === Создание пользователя с bash ===
-useradd -m -s /bin/bash "$USERNAME"
-echo "✅ Создан пользователь '$USERNAME'"
+    if id "$USERNAME" &>/dev/null; then
+        echo "❌ Пользователь '$USERNAME' уже существует. Прерывание."
+        exit 1
+    fi
 
-# === Настройка SSH-ключа ===
-USER_HOME="/home/$USERNAME"
-SSH_DIR="$USER_HOME/.ssh"
-AUTH_KEYS="$SSH_DIR/authorized_keys"
+    useradd -m -s /bin/bash "$USERNAME"
+    echo "✅ Создан пользователь '$USERNAME'"
 
-mkdir -p "$SSH_DIR"
-echo "$PUBKEY_CONTENT" > "$AUTH_KEYS"
-chown -R "$USERNAME:$USERNAME" "$SSH_DIR"
-chmod 700 "$SSH_DIR"
-chmod 600 "$AUTH_KEYS"
+    USER_HOME="/home/$USERNAME"
+    SSH_DIR="$USER_HOME/.ssh"
+    AUTH_KEYS="$SSH_DIR/authorized_keys"
 
-echo "✅ Добавлен публичный ключ для пользователя '$USERNAME'"
+    mkdir -p "$SSH_DIR"
+    echo "$PUBKEY" > "$AUTH_KEYS"
+    chown -R "$USERNAME:$USERNAME" "$SSH_DIR"
+    chmod 700 "$SSH_DIR"
+    chmod 600 "$AUTH_KEYS"
 
-# === Добавление sudo-права через visudo ===
-echo "$USERNAME ALL=(ALL) NOPASSWD: ALL" | EDITOR='tee -a' visudo
-echo "✅ Пользователь '$USERNAME' добавлен в sudoers с NOPASSWD"
+    echo "✅ Установлен публичный ключ для '$USERNAME'"
 
-echo "🎉 Готово: пользователь '$USERNAME' создан, настроен и имеет права sudo."
+    echo "$USERNAME ALL=(ALL) NOPASSWD: ALL" | EDITOR='tee -a' visudo
+    echo "✅ Добавлен в sudoers с NOPASSWD"
+
+    echo "🎉 Готово: '$USERNAME' добавлен и настроен"
+}
+
+function remove_user() {
+    if [[ -z "$USERNAME" ]]; then
+        echo "Usage: $0 --remove <username>"
+        exit 1
+    fi
+
+    if ! id "$USERNAME" &>/dev/null; then
+        echo "❌ Пользователь '$USERNAME' не существует."
+        exit 1
+    fi
+
+    userdel -r "$USERNAME" && echo "✅ Удалён пользователь '$USERNAME' и его домашняя директория"
+
+    grep -v "^$USERNAME ALL=(ALL) NOPASSWD: ALL" "$SUDOERS_FILE" > "$TMP_SUDOERS"
+
+    if visudo -c -f "$TMP_SUDOERS" &>/dev/null; then
+        cp "$TMP_SUDOERS" "$SUDOERS_FILE"
+        echo "✅ Строка sudo для '$USERNAME' удалена"
+    else
+        echo "❌ Ошибка в sudoers. Изменения не применены"
+    fi
+
+    rm -f "$TMP_SUDOERS"
+    echo "🎯 Пользователь '$USERNAME' полностью удалён"
+}
+
+function list_users() {
+    echo "📋 Список обычных пользователей (UID ≥ 1000):"
+    while IFS=: read -r name _ uid _ _ _ _; do
+        if [[ "$uid" -ge 1000 && "$name" != "nobody" ]]; then
+            if grep -q "^$name ALL=(ALL)" "$SUDOERS_FILE"; then
+                echo " - $name (sudo)"
+            else
+                echo " - $name"
+            fi
+        fi
+    done < /etc/passwd
+}
+
+case "$ACTION" in
+    --add)
+        add_user
+        ;;
+    --remove)
+        remove_user
+        ;;
+    --list)
+        list_users
+        ;;
+    *)
+        echo "Usage:"
+        echo "  $0 --add <username> \"<public_ssh_key>\""
+        echo "  $0 --remove <username>"
+        echo "  $0 --list"
+        exit 1
+        ;;
+esac
 ```
 
 ---
 
-### 🔧 Пример запуска:
+### ✅ Пример использования:
+
+#### ➕ Добавление:
 
 ```bash
-sudo bash add_user_with_ssh.sh newuser "ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIHc... user@macbook"
+sudo bash user_manage.sh --add test_user "ssh-ed25519 AAAA... user@host"
 ```
 
----
+#### ➖ Удаление:
 
-### 🛡️ Замечания:
+```bash
+sudo bash user_manage.sh --remove test_user
+```
 
-* Скрипт **не перезапускает SSH-сервис**, что безопасно и правильно для OCI.
-* Проверка на существование пользователя и дублирование sudo-права включены.
+#### ➖ Список:
+
+```bash
+sudo bash user_manage.sh --list
+```
