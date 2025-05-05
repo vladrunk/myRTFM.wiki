@@ -1,77 +1,52 @@
-## 🧰 Установка и настройка Zsh-окружения (Oh My Zsh + Powerlevel10k)
-
-Следующая инструкция предназначена для быстрой настройки shell-окружения разработчика на **macOS / Linux / WSL**.  
-Включает: `zsh`, `oh-my-zsh`, `powerlevel10k`, полезные алиасы, автодополнение, расширенные утилиты (`bat`, `eza`, `htop`), пользовательские функции.
-
----
-
-### 👤 Настройка юзера для установки brew
-
-#### Установка sudo пароля для ubuntu:
-```bash
-sudo passwd ubuntu
-```
-
----
-
-### 📦 Установка зависимостей
-
-#### 1. Установить Homebrew (если не установлен):
-```bash
-/bin/bash -c "$(curl -fsSL https://raw.githubusercontent.com/Homebrew/install/HEAD/install.sh)"
-```
-
-#### 2. Установить инструменты:
-```bash
-brew install zsh git bat eza htop fzf \
-  zsh-autosuggestions zsh-syntax-highlighting powerlevel10k
-```
-
----
-
-### ⚙️ Установка Oh My Zsh
-
-```bash
-sh -c "$(curl -fsSL https://raw.githubusercontent.com/ohmyzsh/ohmyzsh/master/tools/install.sh)"
-```
-
----
-
-### 🎨 Исправление проблемы с Powerlevel10k
-
-По умолчанию Oh My Zsh не видит тему, установленную через Homebrew.  
-Выполни команду для её подключения:
-
-```bash
-mkdir -p ~/.oh-my-zsh/custom/themes
-ln -s /opt/homebrew/share/powerlevel10k/powerlevel10k.zsh-theme ~/.oh-my-zsh/custom/themes/powerlevel10k.zsh-theme
-```
-
-Теперь в `.zshrc` можно использовать:
-```zsh
-ZSH_THEME="powerlevel10k"
-```
-
----
-
-### 🧾 Конфигурация `.zshrc`
-
-Замените содержимое файла `~/.zshrc` на следующее:
+### 📄 `install.sh`
 
 <details>
-<summary>Нажмите, чтобы развернуть конфигурацию</summary>
+<summary>Код скрипта под катом</summary>  
 
-````zsh
-# Enable Powerlevel10k instant prompt. Should stay close to the top of ~/.zshrc.
+```bash
+#!/bin/bash
+
+set -e
+
+echo "🔧 Updating system and installing base packages..."
+sudo apt update && sudo apt install -y \
+  zsh git curl wget unzip htop fzf bat eza \
+  zsh-autosuggestions zsh-syntax-highlighting
+
+# ──────────────────────────────────────────────
+# 🌀 Install Oh My Zsh
+# ──────────────────────────────────────────────
+echo "🌀 Installing Oh My Zsh..."
+if [ ! -d "$HOME/.oh-my-zsh" ]; then
+  export RUNZSH=no
+  sh -c "$(curl -fsSL https://raw.githubusercontent.com/ohmyzsh/ohmyzsh/master/tools/install.sh)"
+else
+  echo "⚠️ Oh My Zsh already exists at $HOME/.oh-my-zsh — skipping installation"
+fi
+
+# ──────────────────────────────────────────────
+# 🎨 Install Powerlevel10k
+# ──────────────────────────────────────────────
+echo "🎨 Installing Powerlevel10k theme..."
+if [ ! -d "$HOME/.oh-my-zsh/custom/themes/powerlevel10k" ]; then
+  git clone --depth=1 https://github.com/romkatv/powerlevel10k.git \
+    "$HOME/.oh-my-zsh/custom/themes/powerlevel10k"
+else
+  echo "⚠️ Powerlevel10k already exists — skipping clone"
+fi
+
+# ──────────────────────────────────────────────
+# 🧾 Write .zshrc
+# ──────────────────────────────────────────────
+echo "🧾 Writing new ~/.zshrc configuration..."
+cat > ~/.zshrc <<'EOF'
+# Enable Powerlevel10k instant prompt
 if [[ -r "${XDG_CACHE_HOME:-$HOME/.cache}/p10k-instant-prompt-${(%):-%n}.zsh" ]]; then
   source "${XDG_CACHE_HOME:-$HOME/.cache}/p10k-instant-prompt-${(%):-%n}.zsh"
 fi
 
-# ──────────────────────────────────────────────
-# 🛠️ Oh My Zsh
-# ──────────────────────────────────────────────
 export ZSH="$HOME/.oh-my-zsh"
-ZSH_THEME="powerlevel10k"
+ZSH_THEME="powerlevel10k/powerlevel10k"
 
 zstyle ':omz:update' mode reminder
 COMPLETION_WAITING_DOTS="true"
@@ -79,112 +54,90 @@ DISABLE_UNTRACKED_FILES_DIRTY="true"
 
 plugins=(
   git
-  docker
+  python
   z
-  npm
   command-not-found
 )
 
 source $ZSH/oh-my-zsh.sh
 
-# ──────────────────────────────────────────────
-# 🌐 Локализация и язык
-# ──────────────────────────────────────────────
-export LANG=en_US.UTF-8
-export LC_CTYPE=en_US.UTF-8
-export LC_ALL=en_US.UTF-8
+export PATH="$HOME/.local/bin:$PATH"
 
-# ──────────────────────────────────────────────
-# 📁 Пути и окружение
-# ──────────────────────────────────────────────
-export PNPM_HOME="$HOME/Library/pnpm"
-export PATH="/opt/homebrew/bin:$PNPM_HOME:$PATH"
-
-export NVM_DIR="$HOME/.nvm"
-[ -s "$NVM_DIR/nvm.sh" ] && . "$NVM_DIR/nvm.sh"
-[ -s "$NVM_DIR/bash_completion" ] && . "$NVM_DIR/bash_completion"
-
-# ──────────────────────────────────────────────
-# 🐳 Docker CLI автодополнение
-# ──────────────────────────────────────────────
-fpath=(/Users/vld/.docker/completions $fpath)
 autoload -Uz compinit
 compinit -C
 
-# 🧠 Автодополнение путей для пользовательских функций
 compdef _files copyfile
 compdef _files cf
 compdef _files pastefile
 compdef _files pf
 
-# ──────────────────────────────────────────────
-# 🌐 Ngrok автодополнение
-# ──────────────────────────────────────────────
-if command -v ngrok &>/dev/null; then
-  eval "$(ngrok completion)"
-fi
-
-# ──────────────────────────────────────────────
-# 🌈 Zsh Enhancements
-# ──────────────────────────────────────────────
-source /opt/homebrew/share/zsh-autosuggestions/zsh-autosuggestions.zsh
-source /opt/homebrew/share/zsh-syntax-highlighting/zsh-syntax-highlighting.zsh
-
-# ──────────────────────────────────────────────
-# ⚡ Полезные алиасы
-# ──────────────────────────────────────────────
 alias cls="clear"
-alias zshconfig="code ~/.zshrc"
 alias reload="source ~/.zshrc"
-alias ls='eza -lah --icons'
+alias ls='eza -lah'
 alias ll='eza -l'
 alias la='eza -la'
-alias cat='bat'
+alias cat='batcat'
 alias top='htop'
 alias cf='copyfile'
 alias pf='pastefile'
 
-# ──────────────────────────────────────────────
-# 🔋 Проверка состояния аккумулятора
-# ──────────────────────────────────────────────
-battery_health() {
-  echo "🔋 Battery Status:"
-  system_profiler SPPowerDataType | grep -E "Cycle Count|Full Charge Capacity|Condition"
-}
-
-# 📋 Копирование файла в буфер обмена
 copyfile() {
   if [[ -f "$1" ]]; then
-    pbcopy < "$1" && echo "📋 '$1' copied to clipboard"
+    cat "$1" | tee >(xclip -selection clipboard >/dev/null 2>&1) >/dev/null || echo "📋 '$1' ready to paste manually"
   else
     echo "❌ File '$1' not found"
   fi
 }
 
-# 📥 Вставка содержимого буфера в файл
 pastefile() {
   if [[ -n "$1" ]]; then
-    pbpaste > "$1" && echo "📥 Clipboard pasted into '$1'"
+    echo "Paste the clipboard content below (Ctrl+D to save):"
+    cat > "$1" && echo "📥 Saved into '$1'"
   else
-    echo "❌ Provide a filename to paste into"
+    echo "❌ Provide a filename"
   fi
 }
 
-# ──────────────────────────────────────────────
-# ⚙️ Powerlevel10k конфигурация
-# ──────────────────────────────────────────────
 [[ ! -f ~/.p10k.zsh ]] || source ~/.p10k.zsh
-````
+EOF
 
-</details>
+# ──────────────────────────────────────────────
+# 🐚 Set Zsh as default shell (safely)
+# ──────────────────────────────────────────────
+ZSH_PATH=$(which zsh)
+echo "🔍 Checking if $ZSH_PATH is in /etc/shells..."
+if ! grep -qx "$ZSH_PATH" /etc/shells; then
+  echo "➕ Adding $ZSH_PATH to /etc/shells..."
+  echo "$ZSH_PATH" | sudo tee -a /etc/shells
+fi
 
+echo "🔁 Changing default shell to Zsh..."
+chsh -s "$ZSH_PATH"
+
+echo "✅ Setup complete. Launching Zsh..."
+exec "$ZSH_PATH"
+```
+    
+</details>   
+   
 ---
 
-### 🚀 Завершение
+### ✅ Как использовать:
 
-- ✅ Перезапустить терминал или выполнить:
-  ```bash
-  source ~/.zshrc
-  ```
+1. Скопируй файл:
 
-- ✅ При первом запуске `powerlevel10k` предложит настроить интерфейс.
+   ```bash
+   nano install.sh
+   ```
+
+2. Вставь содержимое, сохрани, сделай исполняемым:
+
+   ```bash
+   chmod +x install.sh
+   ```
+
+3. Запусти:
+
+   ```bash
+   ./install.sh
+   ```
