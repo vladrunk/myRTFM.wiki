@@ -57,8 +57,9 @@ Destination Port Range: `60000-61000`
 Description: `mosh`   
 ![telegram-cloud-photo-size-2-5244706297859929936-y](https://github.com/user-attachments/assets/ed5429ec-46bc-47fc-9b09-6d3e9eddb0cb)
 
+</details>   
 
-</details>
+Перезагрузи `Instances`
 
 ---
 
