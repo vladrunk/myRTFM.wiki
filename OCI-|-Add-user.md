@@ -1,6 +1,6 @@
 # 🧑‍💻 Добавление нового пользователя на VPS (OCI) с MacBook
 
-## Генерация SSH-ключей на macOS
+## Генерация SSH-ключей на macOS (15.4.1 [24E263])
 
 Создай файл скрипта `generate_ssh_key.sh`:
 ```bash
@@ -79,7 +79,7 @@ ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAINQGoK0oazo2wd3iBcm/ImTXFdb2zaF5okjhfJB+VVf7
 
 ---
 
-# Универсальный скрипт `user_manage.sh`, который позволяет:
+# Универсальный скрипт `user_manage.sh` для Ubuntu 24.04 (OCI), который позволяет:
 
 * ✅ Добавлять пользователя с SSH-ключом и правами `sudo`
 * ❌ Удалять пользователя и очищать `sudoers`
