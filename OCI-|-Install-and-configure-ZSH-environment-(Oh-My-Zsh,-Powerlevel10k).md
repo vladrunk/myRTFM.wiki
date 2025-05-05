@@ -54,7 +54,6 @@ DISABLE_UNTRACKED_FILES_DIRTY="true"
 
 plugins=(
   git
-  python
   z
   command-not-found
 )
@@ -71,6 +70,7 @@ compdef _files cf
 compdef _files pastefile
 compdef _files pf
 
+# Aliases
 alias cls="clear"
 alias reload="source ~/.zshrc"
 alias ls='eza -lah'
@@ -81,6 +81,7 @@ alias top='htop'
 alias cf='copyfile'
 alias pf='pastefile'
 
+# Functions
 copyfile() {
   if [[ -f "$1" ]]; then
     cat "$1" | tee >(xclip -selection clipboard >/dev/null 2>&1) >/dev/null || echo "📋 '$1' ready to paste manually"
@@ -97,6 +98,10 @@ pastefile() {
     echo "❌ Provide a filename"
   fi
 }
+
+# Zsh enhancements
+source /usr/share/zsh-autosuggestions/zsh-autosuggestions.zsh
+source /usr/share/zsh-syntax-highlighting/zsh-syntax-highlighting.zsh
 
 [[ ! -f ~/.p10k.zsh ]] || source ~/.p10k.zsh
 EOF
